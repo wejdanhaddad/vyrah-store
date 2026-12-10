@@ -1,0 +1,30 @@
+{% extends 'shop/layout.html.twig' %}
+{% block title %}Paiement{% endblock %}
+
+{% block breadcrumb %}
+<div class="breadcrumbs">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb justify-content-center">
+            <li class="breadcrumb-item">Identification</li>
+            <li class="breadcrumb-item">Adresse</li>
+            <li class="breadcrumb-item">Livraison</li>
+            <li class="breadcrumb-item">Récapitulatif</li>
+            <li class="breadcrumb-item active" aria-current="page">Paiement</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock breadcrumb %}
+
+{% block shop_content %}
+<header class="mb-4">
+    <h1>Paiement</h1>
+</header>
+
+<div class="alert alert-info" role="status">
+    <p class="mb-1">Le paiement en ligne n'est pas encore disponible.</p>
+    <p class="mb-0">Les moyens de paiement adaptés à la Tunisie seront annoncés avant le lancement.</p>
+</div>
+
+{% endblock %}

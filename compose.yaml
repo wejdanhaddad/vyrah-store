@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "1"
+      APP_SECRET: docker-only-development-secret
+      DATABASE_URL: "mysql://ecommerce:ecommerce@database:3306/ecommerce?serverVersion=8.0.0&charset=utf8mb4"
+      MAILER_DSN: "smtp://mailpit:1025"
+      STRIPE_SECRET_KEY: ""
+      PAYPAL_CLIENT_ID: ""
+      PAYPAL_CLIENT_SECRET: ""
+      PAYPAL_ENVIRONMENT: sandbox
+    volumes:
+      - .:/var/www/html
+      - composer_vendor:/var/www/html/vendor
+      - symfony_var:/var/www/html/var
+      - product_uploads:/var/www/html/public/img
+    depends_on:
+      database:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ecommerce
+      MYSQL_USER: ecommerce
+      MYSQL_PASSWORD: ecommerce
+      MYSQL_ROOT_PASSWORD: docker-only-root-password
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8026:8025"
+
+volumes:
+  composer_vendor:
+  mysql_data:
+  product_uploads:
+  symfony_var:

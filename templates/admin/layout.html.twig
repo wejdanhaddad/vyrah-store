@@ -1,0 +1,661 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --admin-sidebar-width: 280px;
+            --admin-sidebar-collapsed: 80px;
+            --admin-primary: #2c3e50;
+            --admin-secondary: #34495e;
+            --admin-accent: #3498db;
+            --admin-light: #ecf0f1;
+            --admin-dark: #1a252f;
+            --admin-success: #27ae60;
+            --admin-warning: #f39c12;
+            --admin-danger: #e74c3c;
+        }
+
+        body {
+            background: #f8fafc;
+        }
+
+        .admin-container {
+            min-height: calc(100vh - 160px);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: linear-gradient(180deg, var(--admin-primary), var(--admin-dark));
+            color: white;
+            min-height: calc(100vh - 140px);
+            position: sticky;
+            top: 140px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            z-index: 100;
+            padding: 0;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar.collapsed {
+            width: var(--admin-sidebar-collapsed);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            font-family: 'Raleway', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-title i {
+            color: var(--admin-accent);
+            font-size: 1.5rem;
+        }
+
+        .nav.flex-column {
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: rgba(52, 152, 219, 0.2);
+            color: white;
+            border-left: 4px solid var(--admin-accent);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-link .badge {
+            margin-left: auto;
+            background: var(--admin-accent);
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        /* Mobile Toggle Button */
+        .sidebar-toggle {
+            background: var(--admin-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--admin-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Main Content Area */
+        main.admin-main {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            padding: 2rem !important;
+            margin: 1rem;
+            min-height: calc(100vh - 180px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Admin Header */
+        .admin-header {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--admin-accent);
+        }
+
+        .admin-header h1 {
+            color: var(--admin-primary);
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-header .subtitle {
+            color: #6c757d;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--admin-accent);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.success {
+            border-top-color: var(--admin-success);
+        }
+
+        .stat-card.warning {
+            border-top-color: var(--admin-warning);
+        }
+
+        .stat-card.danger {
+            border-top-color: var(--admin-danger);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.success .stat-icon {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--admin-success);
+        }
+
+        .stat-card.warning .stat-icon {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--admin-warning);
+        }
+
+        .stat-card.danger .stat-icon {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--admin-danger);
+        }
+
+        .stat-card .stat-icon {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--admin-accent);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--admin-primary);
+            margin: 0;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Data Tables */
+        .data-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table .table {
+            margin: 0;
+        }
+
+        .data-table .table thead {
+            background: var(--admin-light);
+        }
+
+        .data-table .table th {
+            border: none;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            color: var(--admin-primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table .table td {
+            border: none;
+            padding: 1rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table .table tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        /* Action Buttons */
+        .btn-admin {
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-admin-primary {
+            background: var(--admin-accent);
+            color: white;
+        }
+
+        .btn-admin-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        .btn-admin-success {
+            background: var(--admin-success);
+            color: white;
+        }
+
+        .btn-admin-warning {
+            background: var(--admin-warning);
+            color: white;
+        }
+
+        .btn-admin-danger {
+            background: var(--admin-danger);
+            color: white;
+        }
+
+        .btn-admin-light {
+            background: var(--admin-light);
+            color: var(--admin-primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: var(--admin-sidebar-width);
+                z-index: 1050;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                box-shadow: 4px 0 30px rgba(0, 0, 0, 0.15);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+                display: none;
+            }
+
+            .sidebar-backdrop.show {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1045;
+            }
+
+            main.admin-main {
+                margin: 0;
+                border-radius: 0;
+                padding: 1.5rem !important;
+            }
+
+            .admin-header {
+                margin-top: 4rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .sidebar-toggle {
+                display: none;
+            }
+
+            .sidebar {
+                display: block !important;
+            }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--admin-accent);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            color: var(--admin-accent);
+            margin-bottom: 1rem;
+        }
+
+        .action-card h3 {
+            font-size: 1rem;
+            color: var(--admin-primary);
+            margin: 0;
+        }
+
+        /* Form Styles */
+        .admin-form {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--admin-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--admin-accent);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="admin-container">
+        <!-- Mobile Toggle Button -->
+        <button class="sidebar-toggle d-lg-none" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+            Menu Admin
+        </button>
+
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="sidebar d-lg-block col-12 col-lg-3 col-xl-2">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">
+                        <i class="fas fa-cogs"></i>
+                        <span>Administration</span>
+                    </div>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'admin_index' ? 'active' }}" 
+                           href="{{ path('admin_index') }}">
+                            <i class="fas fa-home"></i>
+                            Tableau de bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'admin_product-editor' ? 'active' }}" 
+                           href="{{ path('admin_product-editor') }}">
+                            <i class="fas fa-plus-circle"></i>
+                            Ajouter un produit
+                            <span class="badge">New</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'admin_product-index' ? 'active' }}" 
+                           href="{{ path('admin_product-index') }}">
+                            <i class="fas fa-boxes"></i>
+                            Tous les produits
+                            <span class="badge">{{ render(controller('App\\Controller\\Admin\\AdminController::productCount')) }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'admin_order-index' ? 'active' }}" 
+                           href="{{ path('admin_order-index') }}">
+                            <i class="fas fa-shopping-cart"></i>
+                            Commandes
+                            <span class="badge">{{ render(controller('App\\Controller\\Admin\\AdminController::pendingOrdersCount')) }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-users"></i>
+                            Clients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-bar"></i>
+                            Statistiques
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-cog"></i>
+                            Paramètres
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link text-warning" href="{{ path('index') }}">
+                            <i class="fas fa-store"></i>
+                            Retour à la boutique
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Main Content -->
+            <main class="admin-main col-lg-9 col-xl-10">
+                <!-- Admin Header -->
+                <div class="admin-header">
+                    <h1>
+                        {% block admin_title %}
+                            <i class="fas fa-chart-line"></i>
+                            Tableau de bord
+                        {% endblock %}
+                    </h1>
+                    <p class="subtitle">
+                        {% block admin_subtitle %}
+                            Gestion de votre boutique en ligne
+                        {% endblock %}
+                    </p>
+                </div>
+
+                <!-- Quick Stats -->
+                {% block admin_stats %}
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <h3 class="stat-value">1,248</h3>
+                            <p class="stat-label">Produits en stock</p>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h3 class="stat-value">342</h3>
+                            <p class="stat-label">Commandes aujourd'hui</p>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="stat-value">5,678</h3>
+                            <p class="stat-label">Clients actifs</p>
+                        </div>
+                        <div class="stat-card danger">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h3 class="stat-value">12</h3>
+                            <p class="stat-label">Alertes</p>
+                        </div>
+                    </div>
+                {% endblock %}
+
+                <!-- Admin Content -->
+                {% block admin_content %}
+                    <!-- Default content can go here -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Bienvenue dans votre espace d'administration. Sélectionnez une section dans le menu.
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <a href="{{ path('admin_product-editor') }}" class="action-card">
+                            <i class="fas fa-plus-circle"></i>
+                            <h3>Ajouter un produit</h3>
+                        </a>
+                        <a href="{{ path('admin_order-index') }}" class="action-card">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h3>Voir les commandes</h3>
+                        </a>
+                        <a href="#" class="action-card">
+                            <i class="fas fa-chart-pie"></i>
+                            <h3>Statistiques</h3>
+                        </a>
+                        <a href="#" class="action-card">
+                            <i class="fas fa-cog"></i>
+                            <h3>Paramètres</h3>
+                        </a>
+                    </div>
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            
+            // Toggle sidebar on mobile
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+                sidebarBackdrop.classList.toggle('show');
+            });
+            
+            // Close sidebar when clicking on backdrop
+            sidebarBackdrop.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                sidebarBackdrop.classList.remove('show');
+            });
+            
+            // Close sidebar when clicking on a link (mobile)
+            sidebar.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth < 992) {
+                        sidebar.classList.remove('show');
+                        sidebarBackdrop.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Highlight current route
+            const currentPath = window.location.pathname;
+            sidebar.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Auto-refresh stats every 30 seconds
+            setInterval(() => {
+                // You can implement AJAX calls here to refresh stats
+                console.log('Refreshing admin stats...');
+            }, 30000);
+        });
+    </script>
+{% endblock %}
